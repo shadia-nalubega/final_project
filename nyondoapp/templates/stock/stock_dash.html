@@ -1,0 +1,411 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>{% block title %}NYONDOSTOCK HARDWARE{% endblock %}</title>
+
+    <!-- TAILWIND -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- LUCIDE ICONS -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- GOOGLE FONT -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Plus Jakarta Sans", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: #f8fafc;
+      }
+
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+
+      .card-hover:hover {
+        transform: translateY(-5px);
+      }
+
+      .sidebar-transition {
+        transition: transform 0.3s ease;
+      }
+
+      .hide-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+
+      .hide-scrollbar {
+        scrollbar-width: none;
+      }
+
+      .purple-gradient {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      }
+    </style>
+  </head>
+
+  <body class="text-slate-800">
+    <!-- MOBILE HEADER -->
+    <header
+      class="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-slate-200 px-4 py-3"
+    >
+      <div class="flex items-center justify-between">
+        <button
+          onclick="toggleSidebar()"
+          class="p-2 rounded-xl hover:bg-slate-100"
+        >
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+
+        <h1 class="font-bold text-xl">NyondoStock</h1>
+
+        <div
+          class="w-10 h-10 rounded-full bg-indigo-500 text-white flex items-center justify-center font-bold"
+        >
+          A
+        </div>
+      </div>
+    </header>
+
+    <!-- OVERLAY -->
+    <div
+      id="sidebarOverlay"
+      onclick="toggleSidebar()"
+      class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"
+    ></div>
+
+    <div class="flex min-h-screen">
+      <!-- SIDEBAR -->
+      <aside
+        id="sidebar"
+        class="fixed lg:static left-0 top-0 h-full w-72 bg-white border-r border-slate-200 z-50 sidebar-transition transform -translate-x-full lg:translate-x-0 overflow-y-auto hide-scrollbar"
+      >
+        <div class="p-6">
+          <!-- LOGO -->
+          <div
+            class="text-center bg-gradient-to-l from-gray-200 via-fuchsia-200 to-stone-100 rounded-2xl mb-8 py-3"
+          >
+            <img
+              src="{% static 'account/css/images/NS.png' %}"
+              class="w-44 mx-auto"
+            />
+          </div>
+
+          <!-- NAVIGATION -->
+          <nav class="space-y-2">
+            <!-- DASHBOARD -->
+            <a
+              href="{% url 'stock_page' %}"
+              class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-indigo-50 text-indigo-600 font-semibold"
+            >
+              <i data-lucide="layout-dashboard"></i>
+
+              Dashboard
+            </a>
+
+            <!-- STOCK MANAGEMENT -->
+            <div class="pt-6">
+              <p class="text-xs uppercase font-bold text-slate-400 px-3 mb-3">
+                Stock Management
+              </p>
+
+              <a
+                href="{% url 'stock_page' %}"
+                class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-100"
+              >
+                <i data-lucide="package"></i>
+
+                Stock
+              </a>
+
+              <a
+                href="{% url 'track' %}"
+                class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-100"
+              >
+                <i data-lucide="search"></i>
+
+                Check Stock
+              </a>
+
+              <a
+                href="{% url 'supplier_registration' %}"
+                class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-100"
+              >
+                <i data-lucide="truck"></i>
+
+                Suppliers
+              </a>
+              <a
+                href="{% url 'pricing_table' %}"
+                class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-100"
+              >
+                <i data-lucide="dollar-sign"></i>
+
+                Price List
+              </a>
+            </div>
+
+            <!-- REPORTS -->
+            <div class="pt-6">
+              <p class="text-xs uppercase font-bold text-slate-400 px-3 mb-3">
+                Reports
+              </p>
+
+              <button
+                type="button"
+                onclick="toggleReportsMenu()"
+                class="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-slate-100"
+              >
+                <div class="flex items-center gap-3">
+                  <i data-lucide="file-text"></i>
+
+                  <span>Reports</span>
+                </div>
+
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+              </button>
+
+              <!-- DROPDOWN -->
+              <div
+                id="reportsMenu"
+                class="hidden ml-6 mt-2 space-y-2 border-l border-slate-200 pl-4"
+              >
+                <a
+                  href="{% url 'stock_report' %}"
+                  class="block px-4 py-2 rounded-lg hover:bg-slate-100 text-slate-600"
+                >
+                  Stock Report
+                </a>
+              </div>
+            </div>
+
+            <!-- PROFILE -->
+            <!-- <div class="pt-6">
+              <a
+                href="#"
+                class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-100"
+              >
+                <i data-lucide="user"></i>
+
+                My Profile
+              </a>
+            </div> -->
+
+            <!-- LOGOUT -->
+            <div class="pt-6">
+              <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button
+                  type="submit"
+                  class="flex items-center gap-3 px-4 py-3 rounded-xl text-red-500 hover:bg-red-50 w-full"
+                  style="background: none; border: none"
+                >
+                  <i data-lucide="log-out"></i>
+                  Logout
+                </button>
+              </form>
+            </div>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="flex-1 lg:ml-0 pt-20 lg:pt-8 px-4 lg:px-8 pb-8">
+        <!-- HERO -->
+        <div class="purple-gradient rounded-3xl p-8 mb-8 text-white shadow-xl">
+          <h1 class="text-4xl font-bold mb-3">Welcome To Stock</h1>
+
+          <p class="text-indigo-100 max-w-2xl">
+            Manage inventory, monitor stock levels and track suppliers from one
+            professional dashboard.
+          </p>
+        </div>
+
+        <!-- CARDS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+          <!-- CARD -->
+          <div class="bg-white p-6 rounded-3xl shadow-sm card-hover">
+            <p class="text-slate-500 text-sm mb-2">Total Stock</p>
+
+            <h1 class="text-4xl font-bold text-indigo-600">
+              {{ total_stock }}
+            </h1>
+
+            <p class="text-slate-400 text-xs mt-2">Total inventory items</p>
+          </div>
+
+          <!-- CARD -->
+          <div class="bg-white p-6 rounded-3xl shadow-sm card-hover">
+            <p class="text-slate-500 text-sm mb-2">Today's Stock Levels</p>
+
+            <h1 class="text-4xl font-bold text-orange-500">
+              {{ todays_stock }}
+            </h1>
+
+            <p class="text-slate-400 text-xs mt-2">Added or updated today</p>
+          </div>
+
+          <!-- CARD -->
+          <div class="bg-white p-6 rounded-3xl shadow-sm card-hover">
+            <p class="text-slate-500 text-sm mb-2">Low Stock Alerts</p>
+
+            <h1 class="text-4xl font-bold text-red-500">{{ low_stock }}</h1>
+
+            <p class="text-slate-400 text-xs mt-2">Items below threshold</p>
+          </div>
+
+          <!-- CARD -->
+          <div class="bg-white p-6 rounded-3xl shadow-sm card-hover">
+            <p class="text-slate-500 text-sm mb-2">Total Value</p>
+
+            <h1 class="text-4xl font-bold text-green-600">
+              UGX {{ total_value|floatformat:0 }}
+            </h1>
+
+            <p class="text-slate-400 text-xs mt-2">Total inventory worth</p>
+          </div>
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        {% comment %}
+        <div
+          class="mb-8 text-black rounded-3xl shadow-sm p-6 bg-gradient-to-l from-gray-200 via-fuchsia-200 to-stone-100"
+        >
+          <h3 class="text-xl font-bold mb-4">Quick Actions</h3>
+
+          <div class="flex flex-wrap gap-4">
+            <a
+              href="{% url 'stock_reg' %}"
+              class="bg-white text-black px-5 py-3 rounded-2xl font-semibold"
+            >
+              Register Stock
+            </a>
+
+            <a
+              href="{% url 'supplier_registration' %}"
+              class="bg-slate-900 text-white px-5 py-3 rounded-2xl font-semibold"
+            >
+              New Supplier
+            </a>
+          </div>
+        </div>
+        {% endcomment %}
+
+        <!-- TABLE -->
+        <div class="bg-gray rounded-3xl p-6 shadow-sm border border-slate-100">
+          <!-- TABLE -->
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[1000px]">
+              <thead class="bg-gray-900 text-white">
+                <tr class="border-b border-slate-200">
+                  <th class="text-left py-4">Product ID</th>
+                  <th class="text-left py-4">Description</th>
+                  <th class="text-left py-4">Quantity</th>
+                  <th class="text-left py-4">Unit Price</th>
+                  <th class="text-left py-4">Supplier</th>
+                  <th class="text-left py-4">Date</th>
+                  <th class="text-left py-4">Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {% for stock in stock_items %}
+
+                <tr class="border-b border-slate-100 hover:bg-slate-50">
+                  <td class="py-4">{{ stock.product_id }}</td>
+
+                  <td>{{ stock.description }}</td>
+
+                  <td>{{ stock.quantity }}</td>
+
+                  <td>{{ stock.unit_price }}</td>
+
+                  <td>{{ stock.supplier }}</td>
+
+                  <td>{{ stock.date }}</td>
+
+                  <td class="py-4">
+                    <div class="flex gap-2">
+                      <a
+                        href="{% url 'view_stock' stock.id %}"
+                        class="bg-blue-500 text-white px-3 py-1 rounded-lg text-sm"
+                      >
+                        View
+                      </a>
+
+                      <a
+                        href="{% url 'update_stock' stock.id %}"
+                        class="bg-green-500 text-white px-3 py-1 rounded-lg text-sm"
+                      >
+                        Update
+                      </a>
+
+                      <a
+                        href="{% url 'delete_stock' stock.id %}"
+                        class="bg-red-500 text-white px-3 py-1 rounded-lg text-sm"
+                      >
+                        Delete
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                  <td colspan="7" class="text-center py-6 text-slate-500">
+                    No stock records found.
+                  </td>
+                </tr>
+
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      lucide.createIcons();
+
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("sidebarOverlay");
+
+        if (sidebar.classList.contains("-translate-x-full")) {
+          sidebar.classList.remove("-translate-x-full");
+          overlay.classList.remove("hidden");
+        } else {
+          sidebar.classList.add("-translate-x-full");
+          overlay.classList.add("hidden");
+        }
+      }
+
+      function toggleReportsMenu() {
+        const menu = document.getElementById("reportsMenu");
+
+        menu.classList.toggle("hidden");
+      }
+    </script>
+  </body>
+</html>

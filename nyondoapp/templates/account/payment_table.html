@@ -1,0 +1,131 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment Records</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #f8fafc;
+      }
+    </style>
+  </head>
+
+  <body class="text-slate-800">
+    <div class="min-h-screen p-4 lg:p-8">
+
+      <!-- NAVBAR -->
+      <nav class="bg-white rounded-3xl shadow-sm border border-slate-100 p-4 mb-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="text-3xl font-bold text-slate-800">NyondoStock</h2>
+            <p class="text-slate-500 text-sm mt-1">Payment Management</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a href="{% url 'supplier_list' %}"
+               class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-2xl font-semibold transition">
+              Suppliers
+            </a>
+            <a href="{% url 'supplier_credit_table' %}"
+               class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-2xl font-semibold transition">
+              Credit Records
+            </a>
+            <a href="{% url 'payment_table' %}"
+               class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-3 rounded-2xl font-semibold transition">
+              Payment Records
+            </a>
+            <a href="{% url 'payment_register' %}"
+               class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-2xl font-semibold transition">
+              Add Payment
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- TABLE CARD -->
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold text-slate-800">Payment Records</h2>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[1100px]">
+            <thead class="bg-gray-900 text-white">
+              <tr>
+                <th class="text-left py-4 px-4">Supplier</th>
+                <th class="text-left py-4 px-4">Product</th>
+                <th class="text-left py-4 px-4">Amount Paid</th>
+                <th class="text-left py-4 px-4">Balance Remaining</th>
+                <th class="text-left py-4 px-4">Payment Date</th>
+                <th class="text-left py-4 px-4">Comments</th>
+                <th class="text-left py-4 px-4">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in payment %}
+              <tr class="border-b border-slate-100 hover:bg-slate-50">
+                <td class="py-4 px-4 font-medium">{{ item.supplier_name }}</td>
+                <td class="px-4">{{ item.product_description }}</td>
+                <td class="px-4 text-green-600 font-semibold">UGX {{ item.amount_paid }}</td>
+                <td class="px-4 text-red-500 font-semibold">UGX {{ item.balance_remaining }}</td>
+                <td class="px-4">{{ item.payment_date }}</td>
+                <td class="px-4">{{ item.comments }}</td>
+
+                <!-- ACTIONS -->
+                <td class="px-4 py-4">
+                  <div class="flex gap-2 items-center">
+
+                    <a href="{% url 'view_payment' item.id %}"
+                       class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">
+                      View
+                    </a>
+
+                    <a href="{% url 'update_payment' item.id %}"
+                       class="bg-green-50 hover:bg-green-100 text-green-700 px-3 py-1.5 rounded-lg text-sm font-medium transition">
+                      Edit
+                    </a>
+
+                    <form method="POST"
+                          action="{% url 'delete_payment' item.id %}"
+                          onsubmit="return confirm('Delete payment for {{ item.supplier_name }}? This cannot be undone.');"
+                          style="margin:0">
+                      {% csrf_token %}
+                      <button type="submit"
+                              class="bg-red-50 hover:bg-red-100 text-red-700 px-3 py-1.5 rounded-lg text-sm font-medium transition cursor-pointer">
+                        Delete
+                      </button>
+                    </form>
+
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="7" class="text-center py-8 text-slate-500">
+                  No payments recorded yet.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- BACK BUTTON -->
+      <div class="flex justify-center mt-6">
+        <a href="{% url 'dashboard_redirect' %}"
+           class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-6 py-3 rounded-2xl font-semibold transition">
+          Back
+        </a>
+      </div>
+
+    </div>
+  </body>
+</html>

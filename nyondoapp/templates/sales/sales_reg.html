@@ -1,0 +1,428 @@
+<!-- sales_reg.html - FIXED VERSION -->
+<!doctype html>
+<html>
+  <head>
+    {% load static %}
+    <title>Sales Form</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'account/css/sales_reg.css'%}" />
+    <style>
+      /* Remove borders and backgrounds from item rows */
+      .item-row {
+        border: none !important;
+        background: transparent !important;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #dee2e6 !important; /* Optional: light separator line */
+      }
+
+      /* Remove background from form controls if needed */
+      .form-control,
+      .form-select {
+        background-color: #fff;
+      }
+
+      /* Style for the action buttons container */
+      .item-actions {
+        margin-top: 15px;
+        padding-top: 10px;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container mt-2">
+      <form method="POST" id="salesForm">
+        {% csrf_token %}
+
+        <h2>SALES FORM</h2>
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label>Cashier </label>
+            <input type="text" name="cashier" class="form-control" required />
+          </div>
+          <div class="col-md-4">
+            <label>Customer Name </label>
+            <input
+              type="text"
+              name="customer_name"
+              class="form-control"
+              required
+            />
+          </div>
+          <div class="col-md-4">
+            <label>Phone</label>
+            <input type="text" name="phone" class="form-control" />
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label>Customer Type </label>
+            <select
+              name="customer_type"
+              id="customer_type"
+              class="form-control"
+              required
+            >
+              <option value="normal">Select customer</option>
+              <option value="normal">Normal Buyer</option>
+              <option value="retailer">Retailer</option>
+              <option value="wholesaler">Wholesaler</option>
+            </select>
+          </div>
+           <div class="col-md-4">
+          <label>Payment Method </label>
+          <select name="payment" class="form-control" required>
+            <option value="Cash">Cash</option>
+            <option value="Mobile Money">Mobile Money</option>
+            <option value="Card">Card</option>
+          </select>
+        </div>
+        </div>
+       
+
+        <hr />
+        <h4>Items Sold</h4>
+
+        <!-- Container for dynamic items -->
+        <div id="items-container"></div>
+
+        <!-- Buttons at the bottom of all items -->
+        <div class="row mt-3 mb-3">
+          <div class="col-md-12 d-flex justify-content-end gap-2">
+            <button
+              type="button"
+              class="btn btn-danger"
+              onclick="deleteLastItem()"
+            >
+              ✖ Delete Last Item
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              onclick="addNewItem()"
+            >
+              + Add Item
+            </button>
+          </div>
+        </div>
+
+        <hr />
+
+        <hr />
+
+        <div class="row">
+          <div class="col-md-6">
+            <h5>Subtotal: <span id="subtotal">0</span> UGX</h5>
+          </div>
+          <div class="col-md-6">
+            <h5>Transport Fee: <span id="transport">0</span> UGX</h5>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-12">
+            <h4>GRAND TOTAL: <span id="grandtotal">0</span> UGX</h4>
+          </div>
+        </div>
+ 
+        <button type="submit" class="btn btn-success mt-3">
+          Register Sale
+        </button>
+        <a href="{% url 'receipt' %}" class="btn btn-secondary mt-3"
+          >Generate Receipt</a
+        >
+        <div class="text-center  mb-3">
+  <a
+    class="btn btn-primary btn-md"
+    href="{% url 'dashboard_redirect' %}"
+    role="button"
+  >
+    Back
+  </a>
+</div>
+      </form>
+     
+    </div>
+
+    <!-- HIDDEN TEMPLATE - Each item row -->
+    <div id="item-template" style="display: none">
+      <div class="item-row">
+        <!-- Product fields row -->
+        <div class="row">
+          <div class="col-md-4">
+            <label>Product </label>
+
+            <!-- put product loop here -->
+            <select
+              name="product_name"
+              class="form-control product"
+              onchange="handleProductChange(this)"
+              required
+            >
+              <option value="">-- Select Product --</option>
+
+              {% for product in products %}
+              <option value="{{ product.product_name }}">
+                {{ product.product_name }}
+              </option>
+              {% endfor %}
+            </select>
+
+            <div class="error-msg text-danger small"></div>
+          </div>
+          <!-- <div class="col-md-4">
+            <label>Buying Price</label>
+            <input
+              type="number"
+              name="buying_price"
+              class="form-control buying-price"
+              min="1000"
+              step="1"
+              onchange="updatePrice(this)"
+              required
+            />
+          </div> -->
+          <div class="col-md-4">
+            <label>Quantity </label>
+            <input
+              type="number"
+              name="quantity"
+              class="form-control qty"
+              min="1"
+              onchange="calcRowTotal(this)"
+              required
+            />
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4">
+            <label>Selling Price</label>
+            <input
+              type="text"
+              name="selling_price"
+              class="form-control price"
+              readonly
+            />
+          </div>
+          <div class="col-md-4">
+            <label>Distance (km)</label>
+            <input
+              type="number"
+              name="distance"
+              class="form-control distance"
+              min="0"
+              onchange="calculateGrandTotal()"
+            />
+          </div>
+        </div>
+
+        <!-- Item Total and Action Buttons row -->
+        <div class="row mt-2">
+          <div class="col-md-6">
+            <label>Item Total:</label>
+            <strong class="item-total">0</strong> UGX
+          </div>
+        </div>
+         
+      </div>
+   
+    </div>
+    
+    <script>
+      function deleteLastItem() {// delete the last item row in the items container
+        let rows = document.querySelectorAll(".item-row");
+        if (rows.length > 1) {
+          rows[rows.length - 1].remove();
+          updateAllDropdowns();
+          calculateGrandTotal();
+        } else {
+          alert("You must keep at least one item!");
+        }
+      }
+      function getSelectedProducts() {// this function collects the values of all selected products in the dropdowns and returns them as an array, we will use this to check for duplicates and to disable already selected options in other dropdowns
+        let selected = [];
+        let allSelects = document.querySelectorAll(".product");
+        for (let i = 0; i < allSelects.length; i++) {
+          if (allSelects[i].value) {
+            selected.push(allSelects[i].value);
+          }
+        }
+        return selected;
+      }
+// this function loops through all product dropdowns and disables options that have already been selected in other dropdowns to prevent selecting the same product twice
+      function updateAllDropdowns() {
+        let selectedProducts = getSelectedProducts();
+        let allSelects = document.querySelectorAll(".product");
+
+        for (let i = 0; i < allSelects.length; i++) {
+          let currentSelect = allSelects[i];
+          let currentValue = currentSelect.value;
+
+          for (let j = 0; j < currentSelect.options.length; j++) {
+            let option = currentSelect.options[j];
+            if (option.value && option.value !== currentValue) {
+              if (selectedProducts.includes(option.value)) {
+                option.disabled = true;
+              } else {
+                option.disabled = false;
+              }
+            }
+          }
+        }
+      }
+
+      function handleProductChange(selectElement) {// when a product is selected, fetch its price and update the price field in the same row
+        let row = selectElement.closest(".item-row");
+
+        let productName = selectElement.value;
+        let customerType = document.getElementById("customer_type").value;
+
+        if (!productName || !customerType) return;
+// we make a fetch request to the server to get the price for the selected product and customer type, then we update the price input in the same row with the fetched price,
+//  and finally we call calcRowTotal to update the item total based on the new price
+        fetch(
+          `/get-product-price/?product_name=${productName}&customer_type=${customerType}`,
+        )
+          .then((res) => res.json()) // the response will be a json object containing the price, we extract the price from the response and set it to the price input 
+          .then((data) => {
+            row.querySelector(".price").value = data.price;
+
+            calcRowTotal(row.querySelector(".qty"));
+          });
+      }
+      function updateAllPrices() {// when customer type changes, we need to update the price for all selected products, so we loop through
+      //  all item rows and trigger the product change handler for each selected product to fetch the new price based on the new customer type.
+        let rows = document.querySelectorAll(".item-row");
+        rows.forEach(function (row) {
+          let productSelect = row.querySelector(".product");
+          if (productSelect && productSelect.value) {
+            handleProductChange(productSelect);
+          }
+        });
+      }
+      function addNewItem() {// clone the hidden template and append to items container
+        let template = document.getElementById("item-template");
+        let row = template.querySelector(".item-row").cloneNode(true);
+
+        document.getElementById("items-container").appendChild(row);
+
+        calculateGrandTotal();
+      }
+// this function is called when the quantity input changes, it calculates the total for that item row by multiplying quantity and price, then updates the item
+//  total element in the DOM, and finally calls calculateGrandTotal to update the overall totals
+      function removeItem(button) {// remove the item row of the clicked button, but only if there are more than 1 item rows, to prevent 
+      // deleting all rows and leaving an empty form, we also update the dropdowns and recalculate totals after deletion
+        let rows = document.querySelectorAll(".item-row");
+        if (rows.length > 1) {
+          button.closest(".item-row").remove();
+
+          let remainingRows = document.querySelectorAll(".item-row");// if after deletion there is only one row left, we hide its remove button to prevent deleting the last item
+          if (remainingRows.length === 1) {
+            let removeBtn = remainingRows[0].querySelector(".remove-btn");
+            if (removeBtn) removeBtn.style.display = "none";
+          }
+
+          updateAllDropdowns();
+          calculateGrandTotal();
+        } else {
+          alert("You must have at least one item!");
+        }
+      }
+
+      function calcRowTotal(qtyInput) {// calculate the total for the item row of the changed quantity, we get the quantity and price from the same row,
+      //  calculate the total and update the item total element, then we call calculateGrandTotal to update the overall totals
+        let row = qtyInput.closest(".item-row");
+        let qty = parseInt(row.querySelector(".qty").value) || 0;
+        let price = parseInt(row.querySelector(".price").value) || 0;
+        let total = qty * price;
+        row.querySelector(".item-total").innerHTML = total;
+        calculateGrandTotal();
+      }
+
+      function calculateGrandTotal() {// calculate the subtotal by summing all item totals, and determine the transport fee based on the maximum distance and subtotal, 
+      // then update the subtotal, transport, and grand total elements in the DOM
+        let subtotal = 0;
+        let maxDistance = 0;
+// we loop through all item rows to calculate the subtotal and find the maximum distance among the items, because transport fee is based on the maximum distance
+
+        let rows = document.querySelectorAll(".item-row");
+        for (let i = 0; i < rows.length; i++) {
+          let itemTotal =
+            parseInt(rows[i].querySelector(".item-total").innerHTML) || 0;
+          subtotal += itemTotal;
+// we also check the distance for each item and keep track of the maximum distance, because transport fee is based on the maximum distance among all items
+          let distance =
+            parseInt(rows[i].querySelector(".distance").value) || 0;
+          if (distance > maxDistance) maxDistance = distance;
+        }
+// transport fee rules: if max distance is less than or equal to 10 km and subtotal is less than or equal to 500,000 UGX, then transport is free, 
+// but if max distance is less than 10 km and subtotal is greater than or equal to 5,000,000 UGX, then transport is also free, in all other cases transport fee is 30,000 UGX
+        let transport = 0;
+        if (
+          !(
+            (maxDistance <= 10 && subtotal <= 500000) ||
+            (maxDistance < 10 && subtotal >= 5000000)
+          )
+        ) {
+          transport = 30000;
+        }
+
+        document.getElementById("subtotal").innerHTML =
+          subtotal.toLocaleString();
+        document.getElementById("transport").innerHTML =
+          transport.toLocaleString();
+        document.getElementById("grandtotal").innerHTML = (
+          subtotal + transport
+        ).toLocaleString();
+      }
+
+      document.getElementById("customer_type").onchange = function () {
+        updateAllPrices();
+      };
+// form submission handler to validate that no duplicate products are selected and that all required fields are filled before allowing submission
+      document.getElementById("salesForm").onsubmit = function (e) {
+        let selectedProducts = getSelectedProducts();
+        let uniqueProducts = [...new Set(selectedProducts)];
+// if the length of selected products is not equal to the length of unique products, it means there are duplicates, so we show an alert and prevent form submission
+        if (selectedProducts.length !== uniqueProducts.length) {
+          alert("You cannot select the same product twice!");
+          e.preventDefault();
+          return false;
+        }
+// if no products are selected, we show an alert and prevent form submission
+        if (selectedProducts.length === 0) {
+          alert("Please select at least one product!");
+          e.preventDefault();
+          return false;
+        }
+// we also check that for each selected product, the price is filled, if not we show an alert and prevent form submission
+        let allRows = document.querySelectorAll(".item-row");
+        for (let i = 0; i < allRows.length; i++) {
+          let row = allRows[i];
+          let productSelect = row.querySelector(".product");
+          let buyingPrice = row.querySelector(".buying-price");
+// if a product is selected but the price is not filled, we show an alert and prevent form submission
+          if (productSelect.value && !buyingPrice.value) {
+            alert("Please enter buying price for: " + productSelect.value);
+            buyingPrice.focus();
+            e.preventDefault();
+            return false;
+          }
+        }
+
+        return true;
+      };
+
+      window.onload = function () {
+        addNewItem();
+      };
+    </script>
+     
+  </body>
+</html>
